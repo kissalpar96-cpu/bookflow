@@ -31,6 +31,30 @@ The platform follows a microservices architecture
 with independently deployable services, isolated
 data ownership, and event-driven communication.
 
+## Local PostgreSQL
+
+Copy `.env.example` to `.env` and replace the three password placeholders with
+distinct local passwords. Start PostgreSQL from the repository root:
+
+```sh
+docker compose up -d --wait postgres
+docker compose ps
+```
+
+Connect to `127.0.0.1` on port `5432`. Set `BOOKFLOW_POSTGRES_PORT` in `.env`
+to use a different host port.
+
+| Service | Database | Login role |
+| --- | --- | --- |
+| Organization | `bookflow_organization` | `bookflow_organization` |
+| Booking | `bookflow_booking` | `bookflow_booking` |
+
+Each role can connect to its own database. The initialization script applies
+the passwords and permissions when the data volume is first created. Use
+`docker compose down` to stop the container and keep the data.
+`docker compose down --volumes` deletes all local PostgreSQL data. The next
+startup creates a fresh volume and runs initialization again.
+
 ## Development Conventions
 
 - Feature branches and pull requests

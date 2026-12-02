@@ -1,0 +1,22 @@
+ services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_PASSWORD: ${BOOKFLOW_POSTGRES_ADMIN_PASSWORD:?Set BOOKFLOW_POSTGRES_ADMIN_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+      BOOKFLOW_ORGANIZATION_DB_PASSWORD: ${BOOKFLOW_ORGANIZATION_DB_PASSWORD:?Set BOOKFLOW_ORGANIZATION_DB_PASSWORD in .env}
+      BOOKFLOW_BOOKING_DB_PASSWORD: ${BOOKFLOW_BOOKING_DB_PASSWORD:?Set BOOKFLOW_BOOKING_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${BOOKFLOW_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./infrastructure/postgres/init.sql:/docker-entrypoint-initdb.d/10-bookflow.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  postgres-data:
