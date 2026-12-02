@@ -55,6 +55,28 @@ the passwords and permissions when the data volume is first created. Use
 `docker compose down --volumes` deletes all local PostgreSQL data. The next
 startup creates a fresh volume and runs initialization again.
 
+### Run the services with the local profile
+
+After PostgreSQL is healthy, export the matching password variable from your
+`.env` file in each service's terminal or IDE run configuration.
+Set `BOOKFLOW_POSTGRES_PORT` there as well if you changed it in Compose.
+
+| Service | Password variable | HTTP port |
+| --- | --- | --- |
+| Organization | `BOOKFLOW_ORGANIZATION_DB_PASSWORD` | `8080` |
+| Booking | `BOOKFLOW_BOOKING_DB_PASSWORD` | `8081` |
+
+Run each command in its own terminal from the repository root:
+
+```sh
+mvn -pl services/organization-service "-Dspring-boot.run.profiles=local" spring-boot:run
+mvn -pl services/booking-service "-Dspring-boot.run.profiles=local" spring-boot:run
+```
+
+Flyway applies each service's versioned SQL migrations to its own database at
+startup. The Spring context tests use the `test` profile and run without
+PostgreSQL.
+
 ## Development Conventions
 
 - Feature branches and pull requests
