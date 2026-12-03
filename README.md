@@ -77,6 +77,22 @@ Flyway applies each service's versioned SQL migrations to its own database at
 startup. The Spring context tests use the `test` profile and run without
 PostgreSQL.
 
+### Run the API Gateway
+
+Run the gateway on port `8082` from the repository root.
+
+```sh
+mvn -pl services/api-gateway spring-boot:run
+```
+
+| Request path | Default upstream | Override variable |
+| --- | --- | --- |
+| `/api/organizations/**` | `http://127.0.0.1:8080` | `BOOKFLOW_ORGANIZATION_URI` |
+| `/api/bookings/**` | `http://127.0.0.1:8081` | `BOOKFLOW_BOOKING_URI` |
+
+The gateway forwards the original path and query string. The gateway routing
+tests use local HTTP stubs and run without PostgreSQL or Docker.
+
 ## Development Conventions
 
 - Feature branches and pull requests
